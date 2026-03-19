@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Interview Report — AI Interview Analyzer</title>
+<link rel="stylesheet" href="/static/style.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>🧾 Interview Performance Report</h1>
+  <p>AI-Generated HR-Style Feedback</p>
+</header>
+
+{% if report %}
+<div class="report-container">
+
+  <!-- Overall Score -->
+  <div class="score-hero">
+    <div class="score-circle">
+      <span class="score-num">{{ report.overall_score }}</span>
+      <span class="score-denom">/100</span>
+    </div>
+    <div class="grade-badge">{{ report.grade }}</div>
+    <p class="grade-comment">{{ report.grade_comment }}</p>
+  </div>
+
+  <!-- Score Breakdown -->
+  <div class="score-grid">
+    <div class="score-card blue">
+      <div class="sc-label">Emotion Score</div>
+      <div class="sc-value">{{ report.emotion_score }}</div>
+      <div class="sc-bar"><div class="sc-fill" style="width:{{ report.emotion_score }}%"></div></div>
+    </div>
+    <div class="score-card green">
+      <div class="sc-label">Speech Score</div>
+      <div class="sc-value">{{ report.speech_score }}</div>
+      <div class="sc-bar"><div class="sc-fill" style="width:{{ report.speech_score }}%"></div></div>
+    </div>
+    <div class="score-card purple">
+      <div class="sc-label">Content Score</div>
+      <div class="sc-value">{{ report.content_score }}</div>
+      <div class="sc-bar"><div class="sc-fill" style="width:{{ report.content_score }}%"></div></div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat"><span class="stat-label">Dominant Emotion</span><span class="stat-val">{{ report.dominant_emotion }}</span></div>
+    <div class="stat"><span class="stat-label">Words Spoken</span><span class="stat-val">{{ report.word_count }}</span></div>
+    <div class="stat"><span class="stat-label">Speaking Pace</span><span class="stat-val">{{ report.wpm }} WPM</span></div>
+    <div class="stat"><span class="stat-label">Pace Rating</span><span class="stat-val">{{ report.pace_label }}</span></div>
+    <div class="stat"><span class="stat-label">Filler Words</span><span class="stat-val">{{ report.filler_count }}</span></div>
+    <div class="stat"><span class="stat-label">Keywords Used</span><span class="stat-val">{{ report.keyword_hits | length }}</span></div>
+  </div>
+
+  <!-- Emotion Chart -->
+  {% if report.emotion_freq %}
+  <div class="chart-box">
+    <h3>Emotion Distribution</h3>
+    <canvas id="emotionChart" height="80"></canvas>
+  </div>
+  {% endif %}
+
+  <!-- Feedback -->
+  <div class="feedback-box">
+    <h3>📋 HR Feedback</h3>
+    {% for item in report.feedback %}
+    <div class="feedback-item">{{ item }}</div>
+    {% endfor %}
+  </div>
+
+  <!-- Keywords -->
+  {% if report.keyword_hits %}
+  <div class="keywords-box">
+    <h3>🔑 Keywords Detected</h3>
+    {% for kw in report.keyword_hits %}
+    <span class="kw-tag">{{ kw }}</span>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Transcript -->
+  {% if report.transcript %}
+  <div class="transcript-box">
+    <h3>🎤 Transcript</h3>
+    <p>{{ report.transcript }}</p>
+  </div>
+  {% endif %}
+
+  <div style="text-align:center;margin-top:30px;">
+    <a href="/" class="btn-start" style="text-decoration:none;">🔄 Start New Session</a>
+  </div>
+
+</div>
+
+<script>
+{% if report.emotion_freq %}
+const ctx = document.getElementById('emotionChart').getContext('2d');
+new Chart(ctx, {
+  type: 'doughnut',
+  data: {
+    labels: {{ report.emotion_freq.keys() | list | tojson }},
+    datasets: [{
+      data: {{ report.emotion_freq.values() | list | tojson }},
+      backgroundColor: ['#22c55e','#3b82f6','#f59e0b','#ef4444','#8b5cf6','#f97316','#6b7280'],
+      borderWidth: 0,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#e2e8f0', font: { size: 13 } } } }
+  }
+});
+{% endif %}
+</script>
+
+{% else %}
+<div style="text-align:center;padding:60px;color:#94a3b8;">
+  <h2>No report available.</h2>
+  <a href="/" class="btn-start" style="text-decoration:none;display:inline-block;margin-top:20px;">← Go Back</a>
+</div>
+{% endif %}
+
+<footer>AI Interview Analyzer &nbsp;|&nbsp; Sam Wesley S &nbsp;|&nbsp; Karunya Institute of Technology and Sciences</footer>
+</body>
+</html>

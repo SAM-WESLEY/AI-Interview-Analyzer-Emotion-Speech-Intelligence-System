@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Interview Analyzer</title>
+<link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+<header>
+  <h1>🎯 AI Interview Analyzer</h1>
+  <p>Emotion + Speech Intelligence System</p>
+  <span id="status-badge" class="badge offline">OFFLINE</span>
+</header>
+
+<div class="main-grid">
+  <div class="video-panel">
+    <img id="video-feed" src="/video_feed" alt="Camera feed" style="display:none;width:100%;border-radius:12px;"/>
+    <div id="no-video" class="no-video">📷 Camera will appear here when session starts</div>
+  </div>
+
+  <div class="metrics-panel">
+    <div class="metric-card">
+      <div class="metric-label">Current Emotion</div>
+      <div class="metric-value" id="current-emotion">—</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Words Spoken</div>
+      <div class="metric-value" id="word-count">0</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Emotions Captured</div>
+      <div class="metric-value" id="emotion-count">0</div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="start-btn" class="btn-start" onclick="startSession()">🎬 Start Interview Session</button>
+  <button id="stop-btn"  class="btn-stop"  onclick="stopSession()" style="display:none;">⏹ Stop & Generate Report</button>
+</div>
+
+<footer>AI Interview Analyzer &nbsp;|&nbsp; Sam Wesley S &nbsp;|&nbsp; Karunya Institute of Technology and Sciences</footer>
+
+<script>
+let polling = null;
+
+function startSession() {
+  fetch('/start', {method:'POST'}).then(() => {
+    document.getElementById('video-feed').style.display = 'block';
+    document.getElementById('no-video').style.display   = 'none';
+    document.getElementById('start-btn').style.display  = 'none';
+    document.getElementById('stop-btn').style.display   = 'inline-block';
+    document.getElementById('status-badge').textContent = 'LIVE';
+    document.getElementById('status-badge').className   = 'badge live';
+    polling = setInterval(updateStatus, 1500);
+  });
+}
+
+function stopSession() {
+  clearInterval(polling);
+  document.getElementById('stop-btn').textContent = '⏳ Generating Report...';
+  fetch('/stop', {method:'POST'})
+    .then(r => r.json())
+    .then(() => { window.location.href = '/report'; });
+}
+
+function updateStatus() {
+  fetch('/status').then(r => r.json()).then(d => {
+    document.getElementById('current-emotion').textContent = d.current_emotion || '—';
+    document.getElementById('word-count').textContent      = d.transcript_len;
+    document.getElementById('emotion-count').textContent   = d.emotion_count;
+  });
+}
+</script>
+</body>
+</html>
