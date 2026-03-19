@@ -1,0 +1,2 @@
+# AI-Interview-Analyzer-Emotion-Speech-Intelligence-System
+AI Interview Analyzer is a multimodal intelligence system that simultaneously evaluates three dimensions of interview performance:  🎤 Voice — confidence level, tone, speaking pace, filler words 🙂 Facial Expressions — emotion detection (stress, nervousness, confidence) 🧠 Speech Content — grammar, clarity, vocabulary richness, keyword relevance
